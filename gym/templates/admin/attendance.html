@@ -1,0 +1,12 @@
+{% extends 'admin_base.html' %}
+{% block main %}
+<div class="page-header"><div class="page-block"><h5>Attendance</h5><p class="m-b-0">Daily member check-ins</p></div></div>
+<div class="pcoded-inner-content"><div class="main-body"><div class="page-wrapper"><div class="page-body">
+  <div class="card"><div class="card-block">
+    <form method="get" class="form-inline mb-3"><label class="mr-2" for="date">Attendance date</label><input id="date" class="form-control mr-2" type="date" name="date" value="{{ selected_date }}"><button class="btn btn-primary" type="submit">Filter</button></form>
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Member</th><th>Email</th><th>Check-in</th><th>Check-out</th><th>Notes</th></tr></thead><tbody>
+      {% for record in records %}<tr><td>{{ record.member.user.get_full_name|default:record.member.user.username }}</td><td>{{ record.member.user.email|default:record.member.user.username }}</td><td>{{ record.check_in|date:'H:i' }}</td><td>{{ record.check_out|date:'H:i'|default:'—' }}</td><td>{{ record.notes|default:'—' }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center">No attendance records for this date.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+</div></div></div></div>
+{% endblock %}

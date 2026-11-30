@@ -1,0 +1,34 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+{% block main %}
+<style>
+.gym-welcome{background:linear-gradient(115deg,#172b45,#284b62);color:#fff;border-radius:14px;padding:24px;margin-bottom:22px}.gym-welcome small{color:#c6d8e5}.metric-card{border:0;border-radius:12px;box-shadow:0 4px 18px rgba(25,45,70,.08);min-height:118px}.metric-card h3{font-weight:800;margin-bottom:5px}.metric-card p{color:#718096;margin:0}.metric-icon{float:right;font-size:25px;color:#78aeb5}.chart-card{border:0;border-radius:12px;box-shadow:0 4px 18px rgba(25,45,70,.08)}
+</style>
+<div class="pcoded-inner-content"><div class="main-body"><div class="page-wrapper"><div class="page-body">
+  <div class="gym-welcome"><div class="d-flex justify-content-between flex-wrap"><div><small>GYMFLOW / OVERVIEW</small><h3 class="text-white mt-2 mb-1">Good to see you, {{ request.user.first_name|default:'Admin' }}.</h3><p class="mb-0">Your gym operations at a glance · {{ today|date:'l, d M Y' }}</p></div><div class="align-self-center mt-3 mt-md-0"><a class="btn btn-light" href="{% url 'new_booking' %}">Review bookings</a></div></div></div>
+  <div class="row">
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><span class="metric-icon">♙</span><h3>{{ totalmembers }}</h3><p>Registered members</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><span class="metric-icon">▣</span><h3>{{ totalbooking }}</h3><p>Total bookings</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><span class="metric-icon">₹</span><h3>₹{{ total_revenue|floatformat:2 }}</h3><p>Recorded revenue</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><span class="metric-icon">✓</span><h3>{{ today_attendance }}</h3><p>Today's check-ins</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><h3>{{ totalpackage }}</h3><p>Membership plans</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><h3>{{ totaltrainers }}</h3><p>Active trainers</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><h3>{{ New.count }}</h3><p>Awaiting payment update</p></div></div></div>
+    <div class="col-xl-3 col-md-6 mb-3"><div class="card metric-card"><div class="card-block"><h3>{{ Partial.count }}</h3><p>Partial payments</p></div></div></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-xl-7"><div class="card chart-card"><div class="card-block"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Revenue trend</h5><small class="text-muted">Last six months · based on recorded payments</small></div><canvas id="revenueChart" height="115"></canvas></div></div></div>
+    <div class="col-xl-5"><div class="card chart-card"><div class="card-block"><h5 class="mb-3">Booking payment status</h5><canvas id="bookingChart" height="190"></canvas><div class="d-flex justify-content-around mt-3 small"><span>New: {{ New.count }}</span><span>Partial: {{ Partial.count }}</span><span>Full: {{ Full.count }}</span></div></div></div></div>
+  </div>
+  <div class="card chart-card mt-3"><div class="card-block"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Recent bookings</h5><a href="{% url 'new_booking' %}">View all</a></div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Booking ID</th><th>Member</th><th>Plan</th><th>Date</th><th>Payment status</th><th></th></tr></thead><tbody>
+  {% for booking in recent_bookings %}<tr><td>{{ booking.bookingnumber|default:booking.id }}</td><td>{{ booking.register.user.get_full_name|default:booking.register.user.username }}</td><td>{{ booking.package.titlename|default:'—' }}</td><td>{{ booking.creationdate|date:'d M Y' }}</td><td>{{ booking.get_status_display }}</td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'booking_detail' booking.id %}">Open</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted">No bookings yet.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+</div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const monthLabels = {{ monthly_labels|safe }};
+const revenueValues = {{ monthly_revenue|safe }};
+new Chart(document.getElementById('revenueChart'),{type:'line',data:{labels:monthLabels,datasets:[{label:'Revenue (₹)',data:revenueValues,borderColor:'#2b8991',backgroundColor:'rgba(43,137,145,.12)',fill:true,tension:.35}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+new Chart(document.getElementById('bookingChart'),{type:'doughnut',data:{labels:['New','Partial','Full'],datasets:[{data:[{{ New.count }},{{ Partial.count }},{{ Full.count }}],backgroundColor:['#f0ad4e','#4c8ec7','#47a37b'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}}}});
+</script>
+{% endblock %}
