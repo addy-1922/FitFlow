@@ -20,11 +20,16 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+
+ALLOWED_HOSTS.append("fitflow-1-9lyk.onrender.com")
+
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS.append("https://fitflow-1-9lyk.onrender.com")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
