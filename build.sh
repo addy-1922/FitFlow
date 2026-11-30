@@ -26,6 +26,20 @@ for asset in static_root.rglob('*'):
     if cleaned != content:
         asset.write_text(cleaned, encoding='utf-8')
         print(f'Removed optional sourcemap reference: {asset}')
+
+# This legacy Font Awesome stylesheet lives in assets1/css, but its font files
+# are bundled under assets1/icon/font-awesome/fonts. Correct the relative path
+# before collectstatic resolves the CSS url() references.
+font_awesome_css = static_root / 'assets1/css/font-awesome.min.css'
+if font_awesome_css.exists():
+    content = font_awesome_css.read_text(encoding='utf-8')
+    corrected = content.replace(
+        "../fonts/fontawesome-webfont.",
+        "../icon/font-awesome/fonts/fontawesome-webfont.",
+    )
+    if corrected != content:
+        font_awesome_css.write_text(corrected, encoding='utf-8')
+        print(f'Corrected legacy Font Awesome font paths: {font_awesome_css}')
 PY
 
 python manage.py collectstatic --noinput
