@@ -4,15 +4,13 @@ A Django-based gym operations application upgraded from the original Gym Managem
 
 ## Production deployment on Render
 
-The repository includes a [build script](build.sh) and a [Procfile](Procfile).
-
-On Render, configure:
+Configure the Render web service with:
 
 - **Build Command:** `./build.sh`
-- **Start Command:** `gunicorn GymManagementSystem.wsgi:application`
-- **Python Version:** `3.12.8` (from `runtime.txt`)
+- **Start Command:** `gunicorn GymManagementSystem.wsgi:application --bind 0.0.0.0:$PORT`
+- **Python version:** pinned to `3.12.8` by the root `.python-version` file
 
-Set these environment variables:
+Set these environment variables in Render (use your actual service hostname):
 
 ```text
 DEBUG=0
@@ -23,6 +21,6 @@ CSRF_TRUSTED_ORIGINS=https://<your-service>.onrender.com
 SECURE_SSL_REDIRECT=1
 ```
 
-`RENDER_EXTERNAL_HOSTNAME` is provided automatically by Render and does not need to be set manually.
+Render also provides `RENDER_EXTERNAL_HOSTNAME`; the Django settings add it automatically to the allowed hosts and trusted HTTPS origins.
 
 For local setup, copy `.env.example` to `.env` and use SQLite by leaving `DATABASE_URL` unset.
