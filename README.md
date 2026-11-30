@@ -6,7 +6,7 @@ A Django-based gym operations application upgraded from the original Gym Managem
 
 Configure the Render web service with:
 
-- **Build Command:** `./build.sh` (important: this script removes references to optional vendor sourcemaps before collecting static files)
+- **Build Command:** `./build.sh` (repairs stale vendor CSS asset paths and strips optional sourcemap references before collecting static files)
 - **Start Command:** `gunicorn GymManagementSystem.wsgi:application --bind 0.0.0.0:$PORT`
 - **Python version:** pinned to `3.12.8` by the root `.python-version` file
 
