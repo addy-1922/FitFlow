@@ -2,6 +2,13 @@
 
 A Django-based gym operations application upgraded from the original Gym Management System. It supports member accounts, membership plans, booking requests, payment recording, attendance, trainer rosters, and reporting.
 
+## 🚀 Live Demo
+
+**Live Application:** https://fitflow-1-9lyk.onrender.com/
+
+**GitHub Repository:** https://github.com/addy-1922/FitFlow
+
+
 ## Production deployment on Render
 
 Configure the Render web service with:
