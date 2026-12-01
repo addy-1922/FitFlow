@@ -41,7 +41,7 @@ def repair_reference(raw_url, stylesheet, index):
     candidates = index.get(PurePosixPath(path).name.lower(), [])
     if len(candidates) == 1:
         relative = os.path.relpath(candidates[0], stylesheet.parent).replace(os.sep, '/')
-        return relative + parsed.query and relative + ('?' + parsed.query if parsed.query else '') + ('#' + parsed.fragment if parsed.fragment else '')
+        return relative + ('?' + parsed.query if parsed.query else '') + ('#' + parsed.fragment if parsed.fragment else '')
 
     # Missing optional vendor images/fonts/maps must not make collectstatic fail.
     # An empty data URI is harmless in CSS and is ignored by Django's URL rewriter.
@@ -51,6 +51,8 @@ def repair_reference(raw_url, stylesheet, index):
 def main():
     index = local_file_index()
     for stylesheet in STATIC_ROOT.rglob('*.css'):
+        if not stylesheet.is_file():
+            continue
         original = stylesheet.read_text(encoding='utf-8')
         content = SOURCE_MAP_COMMENT.sub('', original)
 
@@ -76,6 +78,8 @@ def main():
     # Strip source-map comments from JavaScript too; map files are optional and
     # Django's manifest storage otherwise treats absent maps as build failures.
     for script in STATIC_ROOT.rglob('*.js'):
+        if not script.is_file():
+            continue
         original = script.read_text(encoding='utf-8')
         content = SOURCE_MAP_COMMENT.sub('', original)
         if content != original:
